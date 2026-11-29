@@ -5,6 +5,8 @@ BUILD         := build
 BIN           := .build/$(CONFIG)/$(APP)
 APPDIR        := $(BUILD)/$(APP).app
 ICON          := $(BUILD)/AppIcon.icns
+# Read when make starts, before any recipe writes, so the build itself never marks it dirty.
+COMMIT        := $(shell sh tools/build-commit.sh)
 # SHA-1 of the first valid Apple Development identity. A hash is unambiguous where two
 # certificates share a name; override with SIGN_IDENTITY=<hash or name>.
 SIGN_IDENTITY ?= $(shell security find-identity -v -p codesigning | awk '/Apple Development/{print $$2; exit}')
@@ -26,6 +28,9 @@ app: build $(ICON)
 	mkdir -p $(APPDIR)/Contents/MacOS $(APPDIR)/Contents/Resources
 	cp $(BIN) $(APPDIR)/Contents/MacOS/$(APP)
 	cp Resources/Info.plist $(APPDIR)/Contents/Info.plist
+	@if [ -n "$(COMMIT)" ]; then \
+	  /usr/libexec/PlistBuddy -c "Add :OntopCommit string $(COMMIT)" $(APPDIR)/Contents/Info.plist; \
+	fi
 	cp $(ICON) $(APPDIR)/Contents/Resources/AppIcon.icns
 	@if [ -n "$(SIGN_IDENTITY)" ]; then \
 	  codesign --force --options runtime --sign "$(SIGN_IDENTITY)" $(APPDIR); \
