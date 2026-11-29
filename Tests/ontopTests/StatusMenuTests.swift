@@ -31,6 +31,24 @@ struct StatusMenuTests {
     func launchAtLoginIsUncheckedOtherwise(_ status: SMAppService.Status) {
         #expect(StatusMenu.launchAtLoginState(status) == .off)
     }
+
+    @Test func versionShowsTheVersionAndTheCommit() {
+        let info = ["CFBundleShortVersionString": "2026.11.1", "OntopCommit": "abc1234"]
+        #expect(StatusMenu.versionTitle(info) == "ontop 2026.11.1 (abc1234)")
+    }
+
+    @Test func versionShowsADirtyCommit() {
+        let info = ["CFBundleShortVersionString": "2026.11.1", "OntopCommit": "abc1234-dirty"]
+        #expect(StatusMenu.versionTitle(info) == "ontop 2026.11.1 (abc1234-dirty)")
+    }
+
+    @Test func versionWithoutACommitShowsTheVersionOnly() {
+        #expect(StatusMenu.versionTitle(["CFBundleShortVersionString": "2026.11.1"]) == "ontop 2026.11.1")
+    }
+
+    @Test func versionWithoutAnInfoPlistShowsDev() {
+        #expect(StatusMenu.versionTitle(nil) == "ontop dev")
+    }
 }
 
 @MainActor

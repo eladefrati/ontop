@@ -69,10 +69,17 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     /// The version and Quit, in every mode.
     private static func footer() -> [NSMenuItem] {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        let about = NSMenuItem(title: "ontop \(version)", action: nil, keyEquivalent: "")
+        let about = NSMenuItem(title: versionTitle(Bundle.main.infoDictionary), action: nil, keyEquivalent: "")
         about.isEnabled = false
         return [about, NSMenuItem(title: "Quit ontop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")]
+    }
+
+    /// `ontop <version> (<commit>)`, with the commit the build wrote into `OntopCommit`. A build
+    /// outside a git checkout has no commit; a binary run outside its bundle has no version.
+    static func versionTitle(_ info: [String: Any]?) -> String {
+        let version = info?["CFBundleShortVersionString"] as? String ?? "dev"
+        guard let commit = info?["OntopCommit"] as? String else { return "ontop \(version)" }
+        return "ontop \(version) (\(commit))"
     }
 
     private func addReady(_ manager: PinManager, _ hotKey: HotKey) {
