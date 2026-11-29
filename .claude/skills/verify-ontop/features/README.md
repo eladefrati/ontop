@@ -42,7 +42,7 @@ Each file: an H1, one paragraph of user-visible behaviour, then `Sub-features`,
 
 ## Features
 
-- [Launch and quit](./launch-quit.md): the menu bar item appears, shows the version, Quit ends the app.
+- [Launch and quit](./launch-quit.md): the menu bar item appears, shows the version and commit, Quit ends the app.
 - [Pin with the hotkey](./pin-hotkey.md): Ctrl+Option+P pins and unpins the frontmost window.
 - [Pin from the menu](./pin-menu.md): window items, Pin Frontmost Window, Unpin All.
 - [Mirror visibility](./mirror-visibility.md): shown while another app is in front, hidden while the pinned window is.

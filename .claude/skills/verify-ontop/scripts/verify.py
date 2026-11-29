@@ -337,8 +337,14 @@ def f_launch_quit(run, t):
     titles = [i["title"] for i in items]
     run.check(F, "menu bar item opens the ontop menu", "Quit ontop" in titles and "Pin Frontmost Window" in titles)
     version = next((x for x in titles if x.startswith("ontop ")), "")
-    plist = sh("defaults", "read", APP / "Contents" / "Info.plist", "CFBundleShortVersionString").stdout.strip()
-    run.check(F, "menu shows the built version", version == f"ontop {plist}", version)
+    info = APP / "Contents" / "Info.plist"
+    plist = sh("defaults", "read", info, "CFBundleShortVersionString").stdout.strip()
+    commit = sh("defaults", "read", info, "OntopCommit", check=False).stdout.strip()
+    run.check(F, "menu shows the built version and commit", version == f"ontop {plist} ({commit})", version)
+    head = sh("git", "-C", REPO, "rev-parse", "--short", "HEAD").stdout.strip()
+    dirty = bool(sh("git", "-C", REPO, "status", "--porcelain").stdout.strip())
+    expected = head + ("-dirty" if dirty else "")
+    run.check(F, "the build recorded the checkout's commit", commit == expected, f"{commit}, checkout {expected}")
     run.check(F, "Quit ontop ends the process", run.quit_app(F))
     pid = run.launch(F)
     run.check(F, "relaunch reaches ready", bool(pid), f"pid {pid}")

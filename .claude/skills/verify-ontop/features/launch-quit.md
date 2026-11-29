@@ -1,13 +1,13 @@
 # Launch and quit
 
 The app starts with no Dock icon and no window: a pin appears in the menu bar, and its menu
-ends with the version and "Quit ontop", which ends the process.
+ends with the version and commit and "Quit ontop", which ends the process.
 
 ## Sub-features
 
 - `launch-ready` the built app starts and registers its hotkey.
 - `launch-menu` the menu bar item opens a menu with Pin Frontmost Window and Quit ontop.
-- `launch-version` the menu shows the built version, `ontop <CFBundleShortVersionString>`.
+- `launch-version` the menu shows the built version and commit, `ontop <CFBundleShortVersionString> (<OntopCommit>)`, and the commit is the checkout's.
 - `quit-menu` Quit ontop ends the process.
 
 ## How to get to it (user POV)
@@ -24,7 +24,7 @@ Preconditions:
 
 - **Launch.** `make app`, then `open build/ontop.app`. Ready: the new pid logs `hotkey registered: <private>` within 10 s.
 - **Open the menu.** `probe menu list <pid>`. Items include `Pin Frontmost Window` and `Quit ontop`.
-- **Version.** The disabled item `ontop <version>` matches `CFBundleShortVersionString` in `build/ontop.app/Contents/Info.plist`.
+- **Version.** The disabled item `ontop <version> (<commit>)` matches `CFBundleShortVersionString` and `OntopCommit` in `build/ontop.app/Contents/Info.plist`, and `OntopCommit` is `git rev-parse --short HEAD`, with `-dirty` when `git status --porcelain` lists anything.
 - **Quit.** `probe menu click <pid> "Quit ontop"`. The pid is gone within 5 s.
 - **Relaunch.** `open build/ontop.app` again reaches ready; the other journeys run on it.
 
